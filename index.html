@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Pulse — Dashboard</title>
+  <style>
+    :root{
+      --bg:#0a0c10;
+      --panel:#0f1420;
+      --card:#111a2b;
+      --text:#e9eefb;
+      --muted:#9aa6bf;
+      --stroke: rgba(255,255,255,.10);
+      --accent:#38bdf8;
+      --accent2:#a78bfa;
+      --r:16px;
+      --shadow: 0 20px 60px rgba(0,0,0,.35);
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      color:var(--text);
+      background:
+        radial-gradient(850px 420px at 20% -10%, rgba(56,189,248,.18), transparent 55%),
+        radial-gradient(850px 420px at 90% 0%, rgba(167,139,250,.18), transparent 55%),
+        linear-gradient(180deg, #07080b 0%, var(--bg) 100%);
+    }
+    .layout{
+      display:grid;
+      grid-template-columns: 260px 1fr;
+      min-height:100vh;
+    }
+    aside{
+      border-right:1px solid var(--stroke);
+      background: rgba(15,20,32,.55);
+      backdrop-filter: blur(10px);
+      padding:18px;
+      position:sticky; top:0; height:100vh;
+    }
+    .brand{display:flex;gap:10px;align-items:center;font-weight:900}
+    .mark{
+      width:34px;height:34px;border-radius:14px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      box-shadow: 0 10px 26px rgba(56,189,248,.25);
+    }
+    .nav{margin-top:18px;display:grid;gap:8px}
+    .nav button{
+      width:100%;
+      text-align:left;
+      border:1px solid transparent;
+      background: transparent;
+      color:var(--muted);
+      padding:10px 12px;
+      border-radius: 14px;
+      cursor:pointer;
+      display:flex;gap:10px;align-items:center;
+      transition:.18s background,.18s color,.18s border;
+    }
+    .nav button:hover{background: rgba(255,255,255,.05); color:var(--text)}
+    .nav button.active{
+      background: rgba(56,189,248,.12);
+      border-color: rgba(56,189,248,.22);
+      color:var(--text);
+    }
+    .hint{
+      margin-top:auto;
+      padding:14px;
+      border-radius: var(--r);
+      background: rgba(255,255,255,.06);
+      border:1px solid var(--stroke);
+      color:var(--muted);
+    }
+    main{padding:22px}
+    .top{
+      display:flex;gap:12px;align-items:center;justify-content:space-between;
+      margin-bottom:16px;
+    }
+    .search{
+      flex:1;max-width:520px;
+      background: rgba(255,255,255,.06);
+      border:1px solid var(--stroke);
+      border-radius: 14px;
+      padding:12px 14px;
+      color:var(--muted);
+      display:flex;gap:10px;align-items:center;
+    }
+    .actions{display:flex;gap:10px;align-items:center}
+    .btn{
+      border:1px solid var(--stroke);
+      background: rgba(255,255,255,.06);
+      color:var(--text);
+      padding:10px 12px;
+      border-radius: 14px;
+      cursor:pointer;
+      transition:.18s transform,.18s background;
+    }
+    .btn:hover{transform: translateY(-1px); background: rgba(255,255,255,.10)}
+    .btn.primary{
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border-color: transparent;
+      color:#0a0c10;
+      font-weight:900;
+    }
+    .grid{
+      display:grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap:14px;
+    }
+    .card{
+      background: rgba(17,26,43,.7);
+      border:1px solid var(--stroke);
+      border-radius: var(--r);
+      box-shadow: var(--shadow);
+      padding:14px;
+    }
+    .title{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+    .title h2{margin:0;font-size:16px}
+    .title span{color:var(--muted);font-size:13px}
+    .kpis{display:grid;grid-template-columns: repeat(3,1fr);gap:12px}
+    .kpi{
+      padding:12px;border-radius:14px;
+      background: rgba(255,255,255,.06);
+      border:1px solid var(--stroke);
+    }
+    .kpi b{display:block;font-size:22px;margin-top:6px}
+    .kpi small{color:var(--muted)}
+    .list{display:grid;gap:8px}
+    .item{
+      display:flex;justify-content:space-between;align-items:center;
+      padding:12px;border-radius:14px;
+      background: rgba(255,255,255,.06);
+      border:1px solid var(--stroke);
+    }
+    .tag{
+      font-size:12px;
+      padding:6px 10px;border-radius:999px;
+      background: rgba(167,139,250,.14);
+      border:1px solid rgba(167,139,250,.28);
+    }
+    .barwrap{
+      margin-top:8px;
+      background: rgba(0,0,0,.25);
+      border:1px solid var(--stroke);
+      border-radius: 999px;
+      height:10px;
+      overflow:hidden;
+    }
+    .bar{
+      height:100%;
+      width:40%;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+    }
+    .toast{
+      position:fixed;bottom:16px;left:50%;transform:translateX(-50%);
+      background: rgba(17,26,43,.92);
+      border:1px solid var(--stroke);
+      padding:12px 14px;border-radius:14px;
+      display:none;max-width:min(520px, calc(100% - 24px));
+      box-shadow: var(--shadow);
+    }
+    .toast small{display:block;color:var(--muted);margin-top:4px}
+    @media (max-width: 980px){
+      .layout{grid-template-columns:1fr}
+      aside{position:relative;height:auto}
+      .grid{grid-template-columns:1fr}
+      .kpis{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+
+<div class="layout">
+  <aside>
+    <div class="brand"><span class="mark"></span> Pulse</div>
+    <div class="nav" role="navigation" aria-label="Menu">
+      <button class="active" data-page="overview">🏠 Overview</button>
+      <button data-page="projects">📦 Projets</button>
+      <button data-page="tasks">✅ Tâches</button>
+      <button data-page="settings">⚙️ Paramètres</button>
+    </div>
+
+    <div class="hint" style="margin-top:18px">
+      <b style="color:var(--text)">Astuce UX</b><br/>
+      Micro-feedback : toasts + progression, pour rassurer l’utilisateur.
+    </div>
+  </aside>
+
+  <main>
+    <div class="top">
+      <div class="search">🔎 Rechercher… <span style="margin-left:auto;opacity:.7">Ctrl K</span></div>
+      <div class="actions">
+        <button class="btn" id="notif" type="button">🔔</button>
+        <button class="btn primary" id="new" type="button">+ Nouveau</button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <section class="card" id="left">
+        <div class="title">
+          <h2 id="pageTitle">Overview</h2>
+          <span id="pageSub">Aujourd’hui</span>
+        </div>
+
+        <div class="kpis" id="kpis">
+          <div class="kpi"><small>Tickets</small><b>18</b></div>
+          <div class="kpi"><small>Prioritaires</small><b>4</b></div>
+          <div class="kpi"><small>SLA</small><b>92%</b></div>
+        </div>
+
+        <div style="margin-top:12px">
+          <small style="color:var(--muted)">Progression</small>
+          <div class="barwrap" aria-label="Progression">
+            <div class="bar" id="bar"></div>
+          </div>
+          <small style="color:var(--muted)" id="barLabel">40% complété</small>
+        </div>
+
+        <div style="margin-top:14px" class="list" id="list">
+          <div class="item"><span>🔧 Corriger l’intégration</span><span class="tag">En cours</span></div>
+          <div class="item"><span>🧪 Tester le déploiement</span><span class="tag">À faire</span></div>
+          <div class="item"><span>📣 Publier la release note</span><span class="tag">Bloqué</span></div>
+        </div>
+      </section>
+
+      <aside class="card" id="right">
+        <div class="title">
+          <h2>Activité</h2>
+          <span>Dernières 24h</span>
+        </div>
+        <div class="list">
+          <div class="item"><span>👤 Alex a commenté</span><span class="tag">2m</span></div>
+          <div class="item"><span>✅ Ticket #128 résolu</span><span class="tag">1h</span></div>
+          <div class="item"><span>🚀 Build terminé</span><span class="tag">3h</span></div>
+          <div class="item"><span>📌 Sprint planifié</span><span class="tag">6h</span></div>
+        </div>
+        <button class="btn" style="margin-top:12px;width:100%" id="refresh" type="button">Rafraîchir</button>
+      </aside>
+    </div>
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite">
+  ✅ <b id="tTitle">Action</b>
+  <small id="tMsg">OK</small>
+</div>
+
+<script>
+  const pages = {
+    overview: {
+      title: "Overview",
+      sub: "Aujourd’hui",
+      kpis: [["Tickets","18"],["Prioritaires","4"],["SLA","92%"]],
+      bar: 40,
+      list: [
+        ["🔧 Corriger l’intégration","En cours"],
+        ["🧪 Tester le déploiement","À faire"],
+        ["📣 Publier la release note","Bloqué"]
+      ]
+    },
+    projects: {
+      title: "Projets",
+      sub: "Cette semaine",
+      kpis: [["Actifs","5"],["En revue","2"],["Livrés","12"]],
+      bar: 65,
+      list: [
+        ["📦 Site vitrine","En cours"],
+        ["🧠 Base de connaissances","À faire"],
+        ["🔐 Authentification","En revue"]
+      ]
+    },
+    tasks: {
+      title: "Tâches",
+      sub: "Backlog",
+      kpis: [["À faire","26"],["En cours","6"],["Terminées","84"]],
+      bar: 30,
+      list: [
+        ["✅ Nettoyer l’UI","À faire"],
+        ["🧭 Revoir la navigation","En cours"],
+        ["🧪 Ajouter tests","À faire"]
+      ]
+    },
+    settings: {
+      title: "Paramètres",
+      sub: "Personnalisation",
+      kpis: [["Thème","Dark"],["Langue","FR"],["Notifications","On"]],
+      bar: 80,
+      list: [
+        ["🎨 Couleurs","OK"],
+        ["🔔 Alertes","OK"],
+        ["🔒 Sécurité","OK"]
+      ]
+    }
+  };
+
+  const toastEl = document.getElementById('toast');
+  const tTitle = document.getElementById('tTitle');
+  const tMsg = document.getElementById('tMsg');
+
+  function toast(title, msg){
+    tTitle.textContent = title;
+    tMsg.textContent = msg;
+    toastEl.style.display = 'block';
+    clearTimeout(window.__to);
+    window.__to = setTimeout(()=> toastEl.style.display='none', 2600);
+  }
+
+  function render(pageKey){
+    const p = pages[pageKey];
+    document.getElementById('pageTitle').textContent = p.title;
+    document.getElementById('pageSub').textContent = p.sub;
+
+    const k = document.getElementById('kpis');
+    k.innerHTML = p.kpis.map(([l,v]) => `<div class="kpi"><small>${l}</small><b>${v}</b></div>`).join("");
+
+    document.getElementById('bar').style.width = p.bar + "%";
+    document.getElementById('barLabel').textContent = `${p.bar}% complété`;
+
+    const list = document.getElementById('list');
+    list.innerHTML = p.list.map(([txt,tag]) => `<div class="item"><span>${txt}</span><span class="tag">${tag}</span></div>`).join("");
+
+    document.querySelectorAll('.nav button').forEach(b => b.classList.toggle('active', b.dataset.page === pageKey));
+  }
+
+  document.querySelectorAll('.nav button').forEach(btn=>{
+    btn.addEventListener('click', () => {
+      render(btn.dataset.page);
+      toast("Navigation", `Ouverture : ${pages[btn.dataset.page].title}`);
+    });
+  });
+
+  document.getElementById('new').addEventListener('click', () => toast("Création", "Nouveau contenu (démo)."));
+  document.getElementById('notif').addEventListener('click', () => toast("Notifications", "Aucune alerte (démo)."));
+  document.getElementById('refresh').addEventListener('click', () => toast("Rafraîchi", "Données mises à jour (démo)."));
+
+  window.addEventListener('keydown', (e)=>{
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k'){
+      e.preventDefault();
+      toast("Recherche", "Ouverture recherche (démo).");
+    }
+  });
+
+  render('overview');
+</script>
+</body>
+</html>
